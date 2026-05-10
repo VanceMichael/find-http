@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTTP 状态码速查</title>
+<style>
+@import url('data:text/css,');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#F5F3EF;
+  --bg-card:#FFFFFF;
+  --fg:#1A1A1A;
+  --fg-muted:#6B6B6B;
+  --fg-subtle:#9A9A9A;
+  --border:#E0DDD7;
+  --accent:#D4582A;
+  --cat1:#2B7BB9;
+  --cat2:#2E8B57;
+  --cat3:#C8880A;
+  --cat4:#C0392B;
+  --cat5:#7B3FA0;
+  --highlight-bg:#FFF8E1;
+  --highlight-border:#FFD54F;
+  --search-bg:#FFFFFF;
+  --search-border:#D0CCC5;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-hover:0 8px 25px rgba(0,0,0,0.08),0 2px 6px rgba(0,0,0,0.04);
+  --radius:10px;
+  --code-font:'SF Mono','Cascadia Code','Fira Code','Consolas',monospace;
+  --body-font:-apple-system,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  --transition:0.25s cubic-bezier(0.4,0,0.2,1);
+}
+
+[data-theme="dark"]{
+  --bg:#141419;
+  --bg-card:#1E1E26;
+  --fg:#E8E6E1;
+  --fg-muted:#9E9C96;
+  --fg-subtle:#6B6966;
+  --border:#2E2E38;
+  --accent:#E8733A;
+  --cat1:#5BA3D9;
+  --cat2:#4DB87A;
+  --cat3:#E5A83B;
+  --cat4:#E05A4F;
+  --cat5:#A06CD5;
+  --highlight-bg:#2A2518;
+  --highlight-border:#7A6520;
+  --search-bg:#1E1E26;
+  --search-border:#3A3A46;
+  --shadow:0 1px 3px rgba(0,0,0,0.3);
+  --shadow-hover:0 8px 25px rgba(0,0,0,0.4);
+}
+
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{
+  font-family:var(--body-font);
+  background:var(--bg);
+  color:var(--fg);
+  min-height:100vh;
+  transition:background var(--transition),color var(--transition);
+}
+
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  padding:16px 24px;
+  display:flex;align-items:center;gap:16px;
+  transition:background var(--transition),border-color var(--transition);
+}
+.topbar-title{
+  font-family:var(--code-font);
+  font-size:1.1rem;font-weight:700;
+  color:var(--accent);white-space:nowrap;
+  letter-spacing:-0.02em;
+}
+.topbar-title span{color:var(--fg-muted);font-weight:400}
+
+.search-wrap{
+  flex:1;max-width:480px;position:relative;
+}
+.search-wrap svg{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  width:18px;height:18px;color:var(--fg-subtle);pointer-events:none;
+}
+.search-input{
+  width:100%;padding:10px 14px 10px 40px;
+  font-size:0.95rem;font-family:var(--code-font);
+  background:var(--search-bg);
+  border:1.5px solid var(--search-border);
+  border-radius:8px;color:var(--fg);
+  outline:none;transition:border-color var(--transition),box-shadow var(--transition);
+}
+.search-input::placeholder{color:var(--fg-subtle);font-family:var(--body-font)}
+.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(212,88,42,0.12)}
+[data-theme="dark"] .search-input:focus{box-shadow:0 0 0 3px rgba(232,115,58,0.15)}
+
+.topbar-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.icon-btn{
+  width:38px;height:38px;border:1.5px solid var(--border);border-radius:8px;
+  background:var(--bg-card);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--fg-muted);transition:all var(--transition);
+}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.icon-btn:active{transform:translateY(0)}
+.icon-btn svg{width:18px;height:18px}
+
+.category-tabs{
+  display:flex;gap:6px;padding:12px 24px 0;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+}
+.cat-tab{
+  padding:6px 14px;border-radius:20px;font-size:0.82rem;font-weight:600;
+  border:1.5px solid var(--border);background:transparent;
+  color:var(--fg-muted);cursor:pointer;white-space:nowrap;
+  transition:all var(--transition);font-family:var(--code-font);
+}
+.cat-tab:hover{border-color:var(--fg-subtle);color:var(--fg)}
+.cat-tab.active{color:#fff;border-color:transparent}
+.cat-tab[data-cat="all"].active{background:var(--fg)}
+.cat-tab[data-cat="1"].active{background:var(--cat1)}
+.cat-tab[data-cat="2"].active{background:var(--cat2)}
+.cat-tab[data-cat="3"].active{background:var(--cat3)}
+.cat-tab[data-cat="4"].active{background:var(--cat4)}
+.cat-tab[data-cat="5"].active{background:var(--cat5)}
+
+.result-count{
+  padding:10px 24px 0;font-size:0.82rem;color:var(--fg-subtle);
+  font-family:var(--code-font);min-height:28px;
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+  gap:14px;padding:10px 24px 40px;
+}
+
+.card{
+  background:var(--bg-card);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px;
+  position:relative;
+  transition:all var(--transition);
+  cursor:pointer;
+  animation:fadeUp 0.3s ease both;
+}
+.card:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px)}
+.card.highlighted{
+  border-color:var(--highlight-border);
+  background:var(--highlight-bg);
+  box-shadow:0 0 0 2px var(--highlight-border),var(--shadow-hover);
+}
+.card.highlighted::before{
+  content:'';position:absolute;top:-1px;left:20px;right:20px;height:3px;
+  border-radius:0 0 3px 3px;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.card-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:10px}
+.code-badge{
+  font-family:var(--code-font);font-size:1.6rem;font-weight:800;
+  line-height:1;min-width:60px;padding:6px 0;text-align:center;
+  border-radius:6px;letter-spacing:-0.03em;
+}
+.code-badge.c1{color:var(--cat1)}
+.code-badge.c2{color:var(--cat2)}
+.code-badge.c3{color:var(--cat3)}
+.code-badge.c4{color:var(--cat4)}
+.code-badge.c5{color:var(--cat5)}
+
+.card-titles{flex:1;min-width:0}
+.card-name{
+  font-size:0.95rem;font-weight:600;color:var(--fg);
+  margin-bottom:2px;line-height:1.3;
+}
+.card-zh{
+  font-size:0.82rem;color:var(--fg-muted);line-height:1.4;
+}
+
+.card-scene{
+  margin-top:12px;padding:10px 12px;
+  background:color-mix(in srgb,var(--fg) 4%,transparent);
+  border-radius:6px;font-size:0.8rem;color:var(--fg-muted);
+  line-height:1.6;
+}
+.card-scene strong{color:var(--fg);font-weight:600}
+
+.cat-stripe{
+  position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius) var(--radius) 0 0;
+}
+.cat-stripe.c1{background:var(--cat1)}
+.cat-stripe.c2{background:var(--cat2)}
+.cat-stripe.c3{background:var(--cat3)}
+.cat-stripe.c4{background:var(--cat4)}
+.cat-stripe.c5{background:var(--cat5)}
+
+.no-result{
+  grid-column:1/-1;text-align:center;padding:60px 20px;
+  color:var(--fg-subtle);font-size:1rem;
+}
+.no-result .big{font-size:3rem;margin-bottom:12px;opacity:0.3}
+
+.copy-toast{
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--fg);color:var(--bg);
+  padding:10px 20px;border-radius:8px;font-size:0.85rem;
+  opacity:0;pointer-events:none;transition:all 0.3s ease;z-index:200;
+  font-family:var(--code-font);
+}
+.copy-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:600px){
+  .cards{grid-template-columns:1fr;padding:10px 14px 40px}
+  .topbar{padding:12px 14px;gap:10px}
+  .category-tabs{padding:10px 14px 0}
+  .topbar-title{font-size:0.95rem}
+}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--fg-subtle)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-title">HTTP<span>.status</span></div>
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="search-input" id="searchInput" type="text" placeholder="输入状态码、2xx、或描述关键词…" autocomplete="off">
+  </div>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="copyBtn" title="复制当前高亮条目">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+    </button>
+    <button class="icon-btn" id="themeBtn" title="切换明暗主题">
+      <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="category-tabs" id="catTabs">
+  <button class="cat-tab active" data-cat="all">ALL</button>
+  <button class="cat-tab" data-cat="1">1xx</button>
+  <button class="cat-tab" data-cat="2">2xx</button>
+  <button class="cat-tab" data-cat="3">3xx</button>
+  <button class="cat-tab" data-cat="4">4xx</button>
+  <button class="cat-tab" data-cat="5">5xx</button>
+</nav>
+
+<div class="result-count" id="resultCount"></div>
+<main class="cards" id="cardsContainer"></main>
+
+<div class="copy-toast" id="copyToast">已复制到剪贴板 ✓</div>
+
+<script>
+var DATA=[
+{code:100,name:"Continue",zh:"继续",cat:1,scene:"客户端发送 Expect: 100-continue 后，服务器表示可以继续发送请求体。常用于大文件上传前的预检。"},
+{code:101,name:"Switching Protocols",zh:"协议切换",cat:1,scene:"服务器同意切换协议，如 HTTP → WebSocket。客户端用 Upgrade 头发起请求，101 表示服务器已接受升级。"},
+{code:102,name:"Processing",zh:"处理中",cat:1,scene:"WebDAV 扩展码，服务器已收到请求但尚未完成处理，用于长时间操作防止客户端超时。"},
+{code:200,name:"OK",zh:"成功",cat:2,scene:"标准成功响应。GET 返回资源，PUT 返回更新结果，POST 可返回新建资源或其 URI。"},
+{code:201,name:"Created",zh:"已创建",cat:2,scene:"POST 请求成功创建了新资源，响应应包含 Location 头指向新资源的 URI。常用于 RESTful API 的资源创建。"},
+{code:202,name:"Accepted",zh:"已接受",cat:2,scene:"请求已接受但尚未处理完成，常用于异步任务。客户端应通过其他机制（轮询、回调）查询处理结果。"},
+{code:203,name:"Non-Authoritative Information",zh:"非权威信息",cat:2,scene:"返回的元信息不是来自源服务器而是本地或第三方副本，如 CDN 修改了响应头但内容不变。"},
+{code:204,name:"No Content",zh:"无内容",cat:2,scene:"请求成功但响应体为空。<strong>204 vs 200</strong>：DELETE 成功后宜用 204；PUT 更新无需返回内容时用 204。浏览器不会刷新页面。"},
+{code:205,name:"Reset Content",zh:"重置内容",cat:2,scene:"服务器要求客户端重置文档视图，如清空表单。与 204 的区别是 205 要求浏览器重置输入字段。"},
+{code:206,name:"Partial Content",zh:"部分内容",cat:2,scene:"范围请求成功，服务器返回请求范围的数据。必须包含 Content-Range 头。用于断点续传和视频拖动。"},
+{code:207,name:"Multi-Status",zh:"多状态",cat:2,scene:"WebDAV 扩展码，一个操作涉及多个资源时，响应体包含每个子请求的独立状态码。"},
+{code:300,name:"Multiple Choices",zh:"多种选择",cat:3,scene:"请求的资源有多个表示形式可供选择。服务器应返回选项列表，客户端可从中选择。实际很少使用。"},
+{code:301,name:"Moved Permanently",zh:"永久重定向",cat:3,scene:"资源已永久移动到新 URL。<strong>301 vs 302</strong>：301 搜索引擎会将权重转移至新地址，浏览器会缓存；302 是临时重定向不缓存。POST 被 301 重定向后，浏览器可能变为 GET。"},
+{code:302,name:"Found",zh:"临时重定向",cat:3,scene:"资源临时位于其他 URL。<strong>302 vs 307</strong>：302 可能将 POST 变为 GET（历史遗留行为），307 保证请求方法不变。建议新代码使用 307 替代 302。"},
+{code:303,name:"See Other",zh:"参见其他",cat:3,scene:"响应可在另一个 URI 用 GET 获取。POST 创建资源后重定向到查看页面时常用 303，确保后续请求用 GET 方法。"},
+{code:304,name:"Not Modified",zh:"未修改",cat:3,scene:"资源未变化，使用缓存版本。客户端发送 If-None-Match / If-Modified-Since 后服务器判断无更新时返回。<strong>304 无响应体</strong>。"},
+{code:307,name:"Temporary Redirect",zh:"临时重定向（保持方法）",cat:3,scene:"与 302 类似但<strong>保证不改变请求方法</strong>：POST 重定向后仍是 POST。这是 302 的规范化替代方案。"},
+{code:308,name:"Permanent Redirect",zh:"永久重定向（保持方法）",cat:3,scene:"与 301 类似但<strong>保证不改变请求方法</strong>。POST 重定向后仍是 POST。是 301 的规范化替代方案。"},
+{code:400,name:"Bad Request",zh:"请求错误",cat:4,scene:"服务器无法理解请求，通常是参数格式错误、JSON 解析失败等。<strong>400 vs 422</strong>：400 是语法层面的错误；422 是语法正确但语义/业务校验不通过。"},
+{code:401,name:"Unauthorized",zh:"未认证",cat:4,scene:"需要身份认证才能访问。<strong>401 vs 403</strong>：401 是「你没登录/凭证无效」——告诉你需要认证；403 是「你已登录但没权限」——即使认证了也不允许。401 应包含 WWW-Authenticate 头。"},
+{code:402,name:"Payment Required",zh:"需要付费",cat:4,scene:"RFC 保留给未来付费系统使用。实际中被一些 API 用于表示额度耗尽或需要付费套餐，如 OpenAI API 超额时返回。"},
+{code:403,name:"Forbidden",zh:"禁止访问",cat:4,scene:"服务器理解请求但拒绝执行。<strong>403 vs 401</strong>：403 是权限不足，不是认证问题——即使登录了也不行。普通用户访问管理员接口应返回 403 而非 401。"},
+{code:404,name:"Not Found",zh:"未找到",cat:4,scene:"请求的资源不存在。<strong>404 vs 410</strong>：404 只是找不到，资源可能从未存在或已删除但服务器不知道；410 明确表示资源曾经存在但已被永久删除。"},
+{code:405,name:"Method Not Allowed",zh:"方法不允许",cat:4,scene:"请求的 HTTP 方法不被支持。如对只读资源发送 DELETE。响应应包含 Allow 头列出允许的方法。"},
+{code:406,name:"Not Acceptable",zh:"不可接受",cat:4,scene:"服务器无法返回客户端 Accept 头要求的内容类型。如客户端只接受 XML 但服务器只提供 JSON。"},
+{code:407,name:"Proxy Authentication Required",zh:"需要代理认证",cat:4,scene:"与 401 类似但需要向代理服务器认证。响应必须包含 Proxy-Authenticate 头。企业内网通过代理上网时常遇到。"},
+{code:408,name:"Request Timeout",zh:"请求超时",cat:4,scene:"服务器等待请求体超时。客户端未在服务器期望的时间内发送完请求。可重新发送请求。"},
+{code:409,name:"Conflict",zh:"冲突",cat:4,scene:"请求与服务器当前状态冲突。如注册已存在的用户名、更新已被他人修改的资源（版本冲突）。响应应说明冲突原因。"},
+{code:410,name:"Gone",zh:"已消失",cat:4,scene:"资源已永久删除且无转发地址。<strong>410 vs 404</strong>：410 是明确告知「曾经存在但现在没了」，搜索引擎会立即移除索引；404 则是不确定资源状态。"},
+{code:411,name:"Length Required",zh:"需要内容长度",cat:4,scene:"服务器要求请求必须包含 Content-Length 头。通常在 POST/PUT 请求缺少长度声明时返回。"},
+{code:412,name:"Precondition Failed",zh:"前提条件失败",cat:4,scene:"条件请求失败。客户端发送 If-Match / If-Unmodified-Since 等条件头，服务器评估不通过。用于乐观并发控制。"},
+{code:413,name:"Payload Too Large",zh:"请求体过大",cat:4,scene:"请求体超过服务器允许的大小。如上传文件超过限制。可包含 Retry-After 头。与 414（URI 过长）区分。"},
+{code:414,name:"URI Too Long",zh:"URI 过长",cat:4,scene:"请求的 URI 超过服务器能处理的长度。常见于把大量数据塞进 GET 参数的情况——应改用 POST。"},
+{code:415,name:"Unsupported Media Type",zh:"不支持的媒体类型",cat:4,scene:"请求体的 Content-Type 不被服务器支持。如服务器期望 application/json 但收到 text/xml。"},
+{code:416,name:"Range Not Satisfiable",zh:"范围无法满足",cat:4,scene:"Range 请求的范围无效，如视频文件只有 100MB 却请求 200-300MB 的范围。应返回 Content-Range */size。"},
+{code:417,name:"Expectation Failed",zh:"期望失败",cat:4,scene:"服务器无法满足 Expect 请求头的期望。如 Expect: 100-continue 被中间代理拒绝。"},
+{code:418,name:"I'm a Teapot",zh:"我是茶壶",cat:4,scene:"HTCPCP（超文本咖啡壶协议）彩蛋。尝试用咖啡壶煮茶时返回。RFC 2328 定义，4 月 1 日发布。现在常被用作拒绝处理某些请求的幽默方式。"},
+{code:422,name:"Unprocessable Entity",zh:"无法处理的实体",cat:4,scene:"请求格式正确但语义错误。<strong>422 vs 400</strong>：400 是请求语法/格式错误；422 是格式正确但业务校验失败，如邮箱格式对但已被注册、密码太短等。WebDAV 首先定义，现被广泛使用。"},
+{code:423,name:"Locked",zh:"已锁定",cat:4,scene:"WebDAV 扩展码，请求的资源被锁定，无法操作。如文档正在被他人编辑锁定。"},
+{code:424,name:"Failed Dependency",zh:"依赖失败",cat:4,scene:"WebDAV 扩展码，请求因前序请求失败而失败。如批量操作中某步失败导致后续步骤无法执行。"},
+{code:425,name:"Too Early",zh:"太早",cat:4,scene:"TLS 1.3 早期数据（0-RTT）被服务器拒绝，因为请求可能被重放攻击。防止重放风险时使用。"},
+{code:426,name:"Upgrade Required",zh:"需要升级协议",cat:4,scene:"服务器要求客户端升级到指定协议。响应包含 Upgrade 头指明需要的协议，如要求使用 TLS。"},
+{code:428,name:"Precondition Required",zh:"需要前提条件",cat:4,scene:"服务器要求请求包含条件头（如 If-Match），防止丢失更新。是 412 的反向：428 要求你提供条件；412 是你提供了但条件不满足。"},
+{code:429,name:"Too Many Requests",zh:"请求过多",cat:4,scene:"客户端发送请求过于频繁被限流。响应应包含 Retry-After 头告知何时可重试。API 调用限额耗尽时常见。"},
+{code:431,name:"Request Header Fields Too Large",zh:"请求头字段过大",cat:4,scene:"请求头过大，服务器拒绝处理。如 Cookie 过长导致头超限。可减小 Cookie 或增大服务器头缓冲区。"},
+{code:451,name:"Unavailable For Legal Reasons",zh:"因法律原因不可用",cat:4,scene:"资源因法律原因被屏蔽，如 DMCA 下架、政府审查。编号 451 致敬《华氏 451 度》。响应应包含 Link 头说明法律原因。"},
+{code:500,name:"Internal Server Error",zh:"服务器内部错误",cat:5,scene:"服务器遇到意外错误。是最通用的服务端错误码。<strong>500 vs 502/503</strong>：500 是本服务器代码崩溃；502 是上游服务器返回异常；503 是服务暂时不可用。"},
+{code:501,name:"Not Implemented",zh:"未实现",cat:5,scene:"服务器不支持请求的方法。如服务器只实现了 GET/POST 但收到 PATCH 请求。与 405（方法不允许）不同：501 是完全没实现该方法。"},
+{code:502,name:"Bad Gateway",zh:"网关错误",cat:5,scene:"网关/代理从上游服务器收到无效响应。<strong>502 vs 504</strong>：502 是上游返回了无效/错误的响应；504 是上游根本没有响应（超时）。Nginx 反向代理常见。"},
+{code:503,name:"Service Unavailable",zh:"服务不可用",cat:5,scene:"服务器暂时无法处理请求，通常因过载或维护。<strong>503 vs 500</strong>：503 是临时状态（过载/维护），稍后可重试；500 是代码出错。503 应包含 Retry-After 头。搜索引擎爬虫遇 503 会稍后重试。"},
+{code:504,name:"Gateway Timeout",zh:"网关超时",cat:5,scene:"网关/代理等待上游服务器响应超时。<strong>504 vs 502</strong>：504 是上游没回应（超时）；502 是上游回应了但内容无效。检查上游服务是否卡死或网络是否通畅。"},
+{code:505,name:"HTTP Version Not Supported",zh:"HTTP 版本不支持",cat:5,scene:"服务器不支持请求使用的 HTTP 版本。如服务器只支持 HTTP/1.1 但收到 HTTP/2 请求（不过 HTTP/2 通常用不同机制）。"},
+{code:506,name:"Variant Also Negotiates",zh:"变体也参与协商",cat:5,scene:"内容协商配置错误导致循环。透明内容协商中，选中的变体自身又参与了协商，形成死循环。"},
+{code:507,name:"Insufficient Storage",zh:"存储不足",cat:5,scene:"WebDAV 扩展码，服务器没有足够空间保存请求的资源。磁盘满时可能遇到。"},
+{code:508,name:"Loop Detected",zh:"检测到循环",cat:5,scene:"WebDAV 扩展码，服务器在处理请求时检测到无限循环。如资源的引用形成环路。"},
+{code:510,name:"Not Extended",zh:"未扩展",cat:5,scene:"服务器需要请求包含更多扩展才能处理。HTTP 扩展框架相关，实际极少使用。"},
+{code:511,name:"Network Authentication Required",zh:"需要网络认证",cat:5,scene:"需要先进行网络级认证才能访问，如公共 Wi-Fi 的登录页面。与 401 不同：511 是网络接入层面的认证，不是应用层面的。"}
+];
+
+var currentCat="all";
+var currentQuery="";
+var highlightedCode=null;
+
+function getCatColor(cat){return"var(--cat"+cat+")"}
+
+function renderCards(){
+  var container=document.getElementById("cardsContainer");
+  var filtered=DATA.filter(function(item){
+    if(currentCat!=="all"&&String(item.cat)!==currentCat)return false;
+    if(!currentQuery)return true;
+    var q=currentQuery.toLowerCase().trim();
+    if(/^\d{1,3}$/.test(q))return String(item.code)===q;
+    if(/^\dxx$/i.test(q))return String(item.cat)===q.charAt(0);
+    return item.name.toLowerCase().indexOf(q)!==-1||item.zh.indexOf(q)!==-1||String(item.code).indexOf(q)!==-1;
+  });
+  if(filtered.length===1)highlightedCode=filtered[0].code;
+  document.getElementById("resultCount").textContent=filtered.length===DATA.length?"共 "+DATA.length+" 条":filtered.length+" 条结果";
+  if(filtered.length===0){
+    container.innerHTML='<div class="no-result"><div class="big">∅</div>没有匹配的状态码</div>';
+    return;
+  }
+  var html="";
+  filtered.forEach(function(item,i){
+    var isHighlighted=item.code===highlightedCode;
+    html+='<div class="card'+(isHighlighted?" highlighted":"")+'" data-code="'+item.code+'" style="animation-delay:'+(i*0.03)+'s">';
+    html+='<div class="cat-stripe c'+item.cat+'"></div>';
+    html+='<div class="card-head">';
+    html+='<div class="code-badge c'+item.cat+'">'+item.code+'</div>';
+    html+='<div class="card-titles"><div class="card-name">'+item.name+'</div><div class="card-zh">'+item.zh+'</div></div>';
+    html+='</div>';
+    html+='<div class="card-scene">'+item.scene+'</div>';
+    html+='</div>';
+  });
+  container.innerHTML=html;
+  container.querySelectorAll(".card").forEach(function(card){
+    card.addEventListener("click",function(){
+      var code=parseInt(card.getAttribute("data-code"));
+      highlightCard(code);
+    });
+  });
+}
+
+function highlightCard(code){
+  highlightedCode=code;
+  document.querySelectorAll(".card").forEach(function(c){
+    if(parseInt(c.getAttribute("data-code"))===code){
+      c.classList.add("highlighted");
+      c.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }else{
+      c.classList.remove("highlighted");
+    }
+  });
+}
+
+document.getElementById("searchInput").addEventListener("input",function(e){
+  currentQuery=e.target.value;
+  highlightedCode=null;
+  renderCards();
+  if(currentQuery&&/^\d{3}$/.test(currentQuery.trim())){
+    var code=parseInt(currentQuery.trim());
+    var found=DATA.find(function(d){return d.code===code});
+    if(found)highlightCard(code);
+  }
+});
+
+document.querySelectorAll(".cat-tab").forEach(function(tab){
+  tab.addEventListener("click",function(){
+    document.querySelectorAll(".cat-tab").forEach(function(t){t.classList.remove("active")});
+    tab.classList.add("active");
+    currentCat=tab.getAttribute("data-cat");
+    highlightedCode=null;
+    renderCards();
+  });
+});
+
+document.getElementById("themeBtn").addEventListener("click",function(){
+  var html=document.documentElement;
+  var current=html.getAttribute("data-theme");
+  var next=current==="dark"?"light":"dark";
+  html.setAttribute("data-theme",next);
+  document.getElementById("iconSun").style.display=next==="dark"?"none":"block";
+  document.getElementById("iconMoon").style.display=next==="dark"?"block":"none";
+  try{localStorage.setItem("http-status-theme",next)}catch(e){}
+});
+
+(function(){
+  try{
+    var saved=localStorage.getItem("http-status-theme");
+    if(saved){
+      document.documentElement.setAttribute("data-theme",saved);
+      document.getElementById("iconSun").style.display=saved==="dark"?"none":"block";
+      document.getElementById("iconMoon").style.display=saved==="dark"?"block":"none";
+    }else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches){
+      document.documentElement.setAttribute("data-theme","dark");
+      document.getElementById("iconSun").style.display="none";
+      document.getElementById("iconMoon").style.display="block";
+    }
+  }catch(e){}
+})();
+
+document.getElementById("copyBtn").addEventListener("click",function(){
+  if(highlightedCode===null){
+    var toast=document.getElementById("copyToast");
+    toast.textContent="请先选择一条状态码";
+    toast.classList.add("show");
+    setTimeout(function(){toast.classList.remove("show")},1800);
+    setTimeout(function(){toast.textContent="已复制到剪贴板 ✓"},1900);
+    return;
+  }
+  var item=DATA.find(function(d){return d.code===highlightedCode});
+  if(!item)return;
+  var text=item.code+" "+item.name+" — "+item.zh;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){showCopyToast()});
+  }else{
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.left="-9999px";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");showCopyToast()}catch(e){}
+    document.body.removeChild(ta);
+  }
+});
+
+function showCopyToast(){
+  var toast=document.getElementById("copyToast");
+  toast.textContent="已复制到剪贴板 ✓";
+  toast.classList.add("show");
+  setTimeout(function(){toast.classList.remove("show")},1800);
+}
+
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){
+    document.getElementById("searchInput").value="";
+    currentQuery="";
+    highlightedCode=null;
+    renderCards();
+  }
+  if(e.key==="/"&&document.activeElement!==document.getElementById("searchInput")){
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  }
+});
+
+renderCards();
+</script>
+</body>
+</html>
