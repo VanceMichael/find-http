@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTTP 状态码速查</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card-bg: #ffffff;
+    --text: #1a1a2e;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --code-bg: #f3f4f6;
+    --code-color: #dc2626;
+    --success: #059669;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --info: #0891b2;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-hover: 0 8px 25px rgba(0,0,0,0.12);
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card-bg: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --code-bg: #1e293b;
+    --code-color: #f87171;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --info: #22d3ee;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --shadow-hover: 0 8px 25px rgba(0,0,0,0.4);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+    line-height: 1.6;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .title { font-size: 28px; font-weight: 700; }
+  .title-accent { color: var(--accent); }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: white; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .search-box {
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 16px 20px;
+    font-size: 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--card-bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-box input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  .search-hint {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .search-hint span {
+    padding: 2px 8px;
+    background: var(--code-bg);
+    border-radius: 4px;
+    font-family: monospace;
+  }
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 8px 14px;
+    font-size: 13px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .filter-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    transition: all 0.25s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--accent);
+  }
+  .card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2), var(--shadow);
+  }
+  .card.hidden { display: none; }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .status-code {
+    font-family: "SF Mono", Monaco, Consolas, monospace;
+    font-size: 28px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--code-bg);
+    color: var(--code-color);
+  }
+  .status-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .badge-1xx { background: rgba(8, 145, 178, 0.15); color: var(--info); }
+  .badge-2xx { background: rgba(5, 150, 105, 0.15); color: var(--success); }
+  .badge-3xx { background: rgba(217, 119, 6, 0.15); color: var(--warning); }
+  .badge-4xx { background: rgba(220, 38, 38, 0.15); color: var(--danger); }
+  .badge-5xx { background: rgba(220, 38, 38, 0.25); color: var(--danger); }
+  .status-name {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .status-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .status-scenario {
+    font-size: 12px;
+    padding: 10px;
+    background: var(--code-bg);
+    border-radius: 6px;
+    border-left: 3px solid var(--accent);
+    color: var(--text-muted);
+  }
+  .status-scenario strong { color: var(--text); }
+  .highlight {
+    background: rgba(37, 99, 235, 0.2);
+    border-radius: 2px;
+    padding: 0 2px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--card-bg);
+    color: var(--text);
+    padding: 12px 24px;
+    border-radius: 8px;
+    box-shadow: var(--shadow-hover);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 1000;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+  .footer {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
+  @media (max-width: 640px) {
+    .container { padding: 16px; }
+    .title { font-size: 22px; }
+    .status-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="title">HTTP 状态码<span class="title-accent">速查</span></div>
+    <div class="actions">
+      <button class="btn" id="copyBtn" disabled>
+        <span>📋</span>
+        <span>复制高亮</span>
+      </button>
+      <button class="btn" id="themeBtn" title="切换主题">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">深色</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="输入状态码（404）、范围（2xx）或关键词（not found）..." autocomplete="off">
+    <div class="search-hint">
+      <span>404</span>
+      <span>2xx</span>
+      <span>not found</span>
+      <span>重定向</span>
+    </div>
+  </div>
+
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-filter="all">全部</button>
+    <button class="filter-btn" data-filter="1xx">1xx 信息</button>
+    <button class="filter-btn" data-filter="2xx">2xx 成功</button>
+    <button class="filter-btn" data-filter="3xx">3xx 重定向</button>
+    <button class="filter-btn" data-filter="4xx">4xx 客户端错误</button>
+    <button class="filter-btn" data-filter="5xx">5xx 服务端错误</button>
+  </div>
+
+  <div class="status-grid" id="statusGrid"></div>
+
+  <div class="footer">
+    离线速查 · 双击打开即用 · 基于 RFC 7231 及常用扩展
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STATUS_CODES = [
+  { code: 100, name: "Continue", nameZh: "继续", desc: "请求已收到，客户端应继续发送请求体。", scenario: "客户端发送了带 `Expect: 100-continue` 的请求头，服务端确认后客户端继续发送 body。", category: "1xx" },
+  { code: 101, name: "Switching Protocols", nameZh: "切换协议", desc: "服务端同意切换到客户端请求的协议。", scenario: "WebSocket 握手时，响应 `Upgrade: websocket` 配合此状态码。", category: "1xx" },
+  { code: 102, name: "Processing", nameZh: "处理中", desc: "服务端已接受请求，正在处理但尚无响应。", scenario: "WebDAV 中处理可能需要很长时间的请求，防止客户端超时。", category: "1xx", extension: true },
+  { code: 103, name: "Early Hints", nameZh: "早期提示", desc: "在最终响应前，允许浏览器提前预加载资源。", scenario: "服务端确定最终状态码前，提前返回 `Link` 头让浏览器加载 CSS/JS。", category: "1xx", extension: true },
+
+  { code: 200, name: "OK", nameZh: "成功", desc: "请求成功，响应体包含请求的资源。", scenario: "GET /api/users 返回用户列表，这是最常见的成功响应。", category: "2xx" },
+  { code: 201, name: "Created", nameZh: "已创建", desc: "请求成功并创建了新资源。", scenario: "POST /api/users 创建用户后返回 201，同时在 `Location` 头中返回新资源 URL。", category: "2xx" },
+  { code: 202, name: "Accepted", nameZh: "已接受", desc: "请求已被接受但尚未处理。", scenario: "异步任务提交成功，实际处理稍后进行（如邮件发送、视频转码）。", category: "2xx" },
+  { code: 204, name: "No Content", nameZh: "无内容", desc: "请求成功但响应体为空。", scenario: "PUT 更新资源后不需要返回内容，或 DELETE 删除成功。", category: "2xx" },
+  { code: 206, name: "Partial Content", nameZh: "部分内容", desc: "服务端只返回了资源的一部分。", scenario: "视频/音频播放器的断点续传，配合 `Range` 和 `Content-Range` 头。", category: "2xx" },
+
+  { code: 301, name: "Moved Permanently", nameZh: "永久重定向", desc: "资源已永久移动到新位置。", scenario: "网站域名变更，旧 URL 永久跳转到新域名。SEO 权重会传递。", category: "3xx" },
+  { code: 302, name: "Found", nameZh: "临时重定向", desc: "资源临时在其他位置。", scenario: "用户未登录时临时跳转到登录页。<strong>注意</strong>：历史上浏览器常把 POST 改成 GET，慎用。", category: "3xx" },
+  { code: 304, name: "Not Modified", nameZh: "未修改", desc: "资源未变更，使用缓存即可。", scenario: "浏览器协商缓存，`If-None-Match` 命中时返回，节省带宽。", category: "3xx" },
+  { code: 307, name: "Temporary Redirect", nameZh: "临时重定向", desc: "临时重定向，保持请求方法和 body 不变。", scenario: "POST /submit 临时重定向到另一个端点，请求方法和数据不会改变。比 302 更安全。", category: "3xx" },
+  { code: 308, name: "Permanent Redirect", nameZh: "永久重定向", desc: "永久重定向，保持请求方法和 body 不变。", scenario: "API 端点永久迁移，POST 请求方法不会被改成 GET。", category: "3xx" },
+
+  { code: 400, name: "Bad Request", nameZh: "请求错误", desc: "请求语法错误或参数无效。", scenario: "JSON 格式错误、必填参数缺失、类型不合法等客户端问题。", category: "4xx" },
+  { code: 401, name: "Unauthorized", nameZh: "未认证", desc: "未提供有效身份凭证。", scenario: "访问需要登录的 API 但没带 Token。<strong>注意</strong>：名字有歧义，实际是「未认证」（没登录），不是「未授权」。", category: "4xx" },
+  { code: 403, name: "Forbidden", nameZh: "禁止访问", desc: "已认证但无权访问该资源。", scenario: "普通用户尝试访问管理员接口。<strong>vs 401</strong>：401 是没登录，403 是登录了但没权限。", category: "4xx" },
+  { code: 404, name: "Not Found", nameZh: "未找到", desc: "请求的资源不存在。", scenario: "访问了不存在的 URL，或 ID 对应的记录已被删除。", category: "4xx" },
+  { code: 405, name: "Method Not Allowed", nameZh: "方法不允许", desc: "请求方法不被该资源支持。", scenario: "只读接口用 POST 请求，或只能 GET 的接口收到 PUT。", category: "4xx" },
+  { code: 406, name: "Not Acceptable", nameZh: "不可接受", desc: "服务端无法返回 `Accept` 头要求的内容类型。", scenario: "客户端要求 `Accept: application/xml`，但服务端只支持 JSON。", category: "4xx" },
+  { code: 408, name: "Request Timeout", nameZh: "请求超时", desc: "客户端请求时间过长。", scenario: "客户端建立连接后迟迟不发送数据，服务端主动断开。", category: "4xx" },
+  { code: 409, name: "Conflict", nameZh: "冲突", desc: "请求与资源当前状态冲突。", scenario: "用户名已被注册、并发修改同一资源、重复创建唯一键记录。", category: "4xx" },
+  { code: 410, name: "Gone", nameZh: "已删除", desc: "资源永久删除且不会恢复。", scenario: "旧版 API 彻底下线，比 404 更明确告知「永远没了」。", category: "4xx" },
+  { code: 411, name: "Length Required", nameZh: "需要长度", desc: "请求缺少 `Content-Length` 头。", scenario: "POST 请求带 body 但没声明长度。", category: "4xx" },
+  { code: 412, name: "Precondition Failed", nameZh: "前置条件失败", desc: "请求头中的条件不满足。", scenario: "乐观锁更新时 `If-Match` 版本号不匹配，拒绝更新。", category: "4xx" },
+  { code: 413, name: "Payload Too Large", nameZh: "请求体过大", desc: "请求体超过服务端限制。", scenario: "上传的文件大小超过服务器配置的最大限制。", category: "4xx" },
+  { code: 414, name: "URI Too Long", nameZh: "URI 过长", desc: "请求的 URL 超过服务端处理能力。", scenario: "GET 请求参数过多导致 URL 超长，应改用 POST。", category: "4xx" },
+  { code: 415, name: "Unsupported Media Type", nameZh: "不支持的媒体类型", desc: "请求的 `Content-Type` 不被支持。", scenario: "服务端只接受 `application/json`，但客户端发了 `text/plain`。", category: "4xx" },
+  { code: 416, name: "Range Not Satisfiable", nameZh: "范围不合法", desc: "请求的 `Range` 超出资源实际大小。", scenario: "请求视频的第 1000-2000 字节，但文件总共只有 500 字节。", category: "4xx" },
+  { code: 417, name: "Expectation Failed", nameZh: "期望失败", desc: "服务端无法满足 `Expect` 头要求。", scenario: "客户端发了 `Expect: 100-continue`，但服务端拒绝。", category: "4xx" },
+  { code: 418, name: "I'm a teapot", nameZh: "我是茶壶", desc: "愚人节玩笑，拒绝用茶壶煮咖啡。", scenario: "一个愚人节的 RFC 玩笑状态码，偶尔被用于限流或调试彩蛋。", category: "4xx", extension: true },
+  { code: 422, name: "Unprocessable Entity", nameZh: "无法处理的实体", desc: "请求格式正确但语义错误。", scenario: "JSON 格式正确，但字段值不合法（如年龄 -5、邮箱格式错误）。<strong>vs 400</strong>：400 是格式错，422 是内容错。", category: "4xx" },
+  { code: 423, name: "Locked", nameZh: "已锁定", desc: "资源被锁定，无法访问。", scenario: "文件被其他用户编辑锁定，或 WebDAV 中的锁定资源。", category: "4xx", extension: true },
+  { code: 425, name: "Too Early", nameZh: "太早了", desc: "服务端不愿意在数据可用前处理请求。", scenario: "防止重放攻击，服务端认为请求可能是重放的。", category: "4xx", extension: true },
+  { code: 429, name: "Too Many Requests", nameZh: "请求过多", desc: "请求频率超过限制。", scenario: "API 限流触发，响应头 `Retry-After` 告知何时可重试。", category: "4xx", extension: true },
+  { code: 431, name: "Request Header Fields Too Large", nameZh: "请求头过大", desc: "请求头字段过大。", scenario: "Cookie 堆积太多导致请求头超过服务器限制。", category: "4xx", extension: true },
+  { code: 451, name: "Unavailable For Legal Reasons", nameZh: "法律原因不可用", desc: "因法律原因拒绝访问。", scenario: "版权内容、政府审查、GDPR 删除请求等原因屏蔽资源。", category: "4xx", extension: true },
+
+  { code: 500, name: "Internal Server Error", nameZh: "服务端内部错误", desc: "服务端遇到意外情况。", scenario: "代码抛出未捕获异常、空指针、数据库连接失败等。", category: "5xx" },
+  { code: 501, name: "Not Implemented", nameZh: "未实现", desc: "服务端不支持该请求功能。", scenario: "请求了尚未开发的 API 端点，或使用了不支持的 HTTP 方法。", category: "5xx" },
+  { code: 502, name: "Bad Gateway", nameZh: "网关错误", desc: "网关从上游收到无效响应。", scenario: "Nginx 反向代理，后端服务返回了格式错误的响应或崩溃了。", category: "5xx" },
+  { code: 503, name: "Service Unavailable", nameZh: "服务不可用", desc: "服务暂时无法处理请求。", scenario: "服务维护中、过载、限流。<strong>vs 500</strong>：503 是暂时的，可带 `Retry-After`。", category: "5xx" },
+  { code: 504, name: "Gateway Timeout", nameZh: "网关超时", desc: "网关等待上游响应超时。", scenario: "Nginx 等待后端服务响应超时（如慢查询、长任务）。", category: "5xx" },
+  { code: 505, name: "HTTP Version Not Supported", nameZh: "HTTP 版本不支持", desc: "服务端不支持请求的 HTTP 版本。", scenario: "客户端使用了 HTTP/3 但服务端只支持到 HTTP/1.1。", category: "5xx" },
+  { code: 507, name: "Insufficient Storage", nameZh: "存储空间不足", desc: "服务端存储不足，无法完成请求。", scenario: "WebDAV 存储已满，或服务器磁盘空间耗尽。", category: "5xx", extension: true },
+  { code: 511, name: "Network Authentication Required", nameZh: "需要网络认证", desc: "需要登录才能使用网络。", scenario: "公共 WiFi 热点的门户认证页拦截。", category: "5xx", extension: true }
+];
+
+let activeCard = null;
+let currentFilter = 'all';
+let searchQuery = '';
+
+const grid = document.getElementById('statusGrid');
+const searchInput = document.getElementById('searchInput');
+const filtersContainer = document.getElementById('filters');
+const copyBtn = document.getElementById('copyBtn');
+const themeBtn = document.getElementById('themeBtn');
+const themeIcon = document.getElementById('themeIcon');
+const themeText = document.getElementById('themeText');
+const toast = document.getElementById('toast');
+
+function renderCards() {
+  grid.innerHTML = '';
+  STATUS_CODES.forEach(item => {
+    const card = document.createElement('div');
+    card.className = `card badge-${item.category}`;
+    card.dataset.code = item.code;
+    card.dataset.name = item.name.toLowerCase();
+    card.dataset.nameZh = item.nameZh;
+    card.dataset.desc = item.desc;
+    card.dataset.scenario = item.scenario.toLowerCase();
+    card.dataset.category = item.category;
+    
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="status-code">${item.code}</span>
+        <span class="status-badge badge-${item.category}">${item.category}${item.extension ? ' · 扩展' : ''}</span>
+      </div>
+      <div class="status-name">${item.name} <span style="color:var(--text-muted);font-weight:400;font-size:13px;">· ${item.nameZh}</span></div>
+      <div class="status-desc">${item.desc}</div>
+      <div class="status-scenario">${item.scenario}</div>
+    `;
+    card.addEventListener('click', () => setActive(card));
+    grid.appendChild(card);
+  });
+  applyFilter();
+}
+
+function setActive(card) {
+  if (activeCard) activeCard.classList.remove('active');
+  activeCard = card;
+  card.classList.add('active');
+  copyBtn.disabled = false;
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function clearActive() {
+  if (activeCard) {
+    activeCard.classList.remove('active');
+    activeCard = null;
+  }
+  copyBtn.disabled = true;
+}
+
+function applyFilter() {
+  const cards = document.querySelectorAll('.card');
+  let visibleCount = 0;
+  let firstVisible = null;
+  
+  clearActive();
+  removeHighlights();
+  
+  const query = searchQuery.trim().toLowerCase();
+  const isXXPattern = /^[1-5]xx$/i.test(query);
+  const isExactCode = /^\d{3}$/.test(query);
+  
+  cards.forEach(card => {
+    const code = card.dataset.code;
+    const category = card.dataset.category;
+    const name = card.dataset.name;
+    const nameZh = card.dataset.nameZh;
+    const desc = card.dataset.desc;
+    const scenario = card.dataset.scenario;
+    
+    let matchFilter = currentFilter === 'all' || category === currentFilter;
+    let matchSearch = true;
+    
+    if (query) {
+      if (isXXPattern) {
+        matchSearch = category === query.toLowerCase();
+      } else if (isExactCode) {
+        matchSearch = code === query;
+      } else {
+        matchSearch = code.includes(query) || name.includes(query) || nameZh.includes(query) || desc.includes(query) || scenario.includes(query);
+      }
+    }
+    
+    if (matchFilter && matchSearch) {
+      card.classList.remove('hidden');
+      visibleCount++;
+      if (!firstVisible) firstVisible = card;
+      
+      if (query && !isXXPattern && !isExactCode) {
+        highlightText(card, query);
+      }
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+  
+  if (isExactCode && visibleCount === 1 && firstVisible) {
+    setActive(firstVisible);
+  }
+}
+
+function highlightText(card, query) {
+  const textNodes = [];
+  const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.nodeValue.trim()) textNodes.push(node);
+  }
+  
+  const re = new RegExp(escapeRegExp(query), 'gi');
+  textNodes.forEach(textNode => {
+    const text = textNode.nodeValue;
+    if (re.test(text)) {
+      const frag = document.createDocumentFragment();
+      let lastIndex = 0;
+      let match;
+      re.lastIndex = 0;
+      while ((match = re.exec(text))) {
+        if (match.index > lastIndex) {
+          frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+        const span = document.createElement('span');
+        span.className = 'highlight';
+        span.textContent = match[0];
+        frag.appendChild(span);
+        lastIndex = match.index + match[0].length;
+      }
+      if (lastIndex < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+      }
+      textNode.parentNode.replaceChild(frag, textNode);
+    }
+  });
+}
+
+function removeHighlights() {
+  document.querySelectorAll('.highlight').forEach(el => {
+    const text = document.createTextNode(el.textContent);
+    el.parentNode.replaceChild(text, el);
+  });
+}
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+filtersContainer.addEventListener('click', (e) => {
+  if (e.target.classList.contains('filter-btn')) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    currentFilter = e.target.dataset.filter;
+    applyFilter();
+  }
+});
+
+searchInput.addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  applyFilter();
+});
+
+copyBtn.addEventListener('click', async () => {
+  if (!activeCard) return;
+  const code = activeCard.querySelector('.status-code').textContent;
+  const desc = activeCard.querySelector('.status-desc').textContent;
+  const text = `${code} ${desc}`;
+  
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(`已复制：${text}`);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast(`已复制：${text}`);
+  }
+});
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('http-status-theme');
+  if (saved) {
+    document.documentElement.setAttribute('data-theme', saved);
+  } else {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+  }
+  updateThemeBtn();
+}
+
+themeBtn.addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('http-status-theme', next);
+  updateThemeBtn();
+});
+
+function updateThemeBtn() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  themeIcon.textContent = isDark ? '☀️' : '🌙';
+  themeText.textContent = isDark ? '浅色' : '深色';
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && document.activeElement !== searchInput) {
+    e.preventDefault();
+    searchInput.focus();
+  }
+  if (e.key === 'Escape') {
+    searchInput.value = '';
+    searchQuery = '';
+    applyFilter();
+    searchInput.blur();
+  }
+  if (e.key === 'c' && (e.ctrlKey || e.metaKey) && activeCard) {
+    copyBtn.click();
+  }
+});
+
+initTheme();
+renderCards();
+searchInput.focus();
+</script>
+</body>
+</html>
