@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTTP 状态码速查</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #3b82f6;
+  --accent-light: #dbeafe;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+  --highlight: #fef3c7;
+  --code-bg: #f1f5f9;
+}
+.dark {
+  --bg: #0f172a;
+  --card-bg: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --accent: #60a5fa;
+  --accent-light: #1e3a5f;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,0.4);
+  --highlight: #78350f;
+  --code-bg: #334155;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
+}
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.title { font-size: 28px; font-weight: 700; }
+.actions { display: flex; gap: 12px; align-items: center; }
+.btn {
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn:active { transform: scale(0.98); }
+.search-box {
+  width: 100%;
+  padding: 14px 20px;
+  font-size: 16px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--card-bg);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  margin-bottom: 24px;
+}
+.search-box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.search-hint {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.tab {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+.tab:hover { color: var(--accent); border-color: var(--accent); }
+.tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card.highlight {
+  background: var(--highlight);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-lg);
+  transform: scale(1.02);
+}
+.card-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px; }
+.code {
+  font-size: 32px;
+  font-weight: 800;
+  font-family: "SF Mono", Monaco, Consolas, monospace;
+}
+.code-1xx { color: #0ea5e9; }
+.code-2xx { color: #10b981; }
+.code-3xx { color: #f59e0b; }
+.code-4xx { color: #ef4444; }
+.code-5xx { color: #8b5cf6; }
+.badge {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: var(--code-bg);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  font-family: "SF Mono", Monaco, Consolas, monospace;
+}
+.desc {
+  font-size: 15px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.scenario {
+  font-size: 13px;
+  color: var(--text-muted);
+  padding: 10px 12px;
+  background: var(--code-bg);
+  border-radius: 8px;
+  border-left: 3px solid var(--accent);
+}
+.no-result {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+  grid-column: 1 / -1;
+}
+.footer {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--accent);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  opacity: 0;
+  transition: all 0.3s;
+  pointer-events: none;
+  z-index: 1000;
+}
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+@media (max-width: 640px) {
+  .container { padding: 16px; }
+  .title { font-size: 22px; }
+  .grid { grid-template-columns: 1fr; }
+  .code { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1 class="title">🔍 HTTP 状态码速查</h1>
+    <div class="actions">
+      <button class="btn" id="copyBtn" title="复制当前高亮">
+        <span>📋</span> 复制
+      </button>
+      <button class="btn" id="themeBtn" title="切换主题">
+        <span id="themeIcon">🌙</span>
+      </button>
+    </div>
+  </div>
+  
+  <input type="text" class="search-box" id="searchInput" placeholder="输入状态码 (404)、范围 (2xx) 或描述 (not found)..." autocomplete="off">
+  
+  <div class="search-hint">
+    💡 提示：输入 "401" 精确定位，输入 "5xx" 筛选 5 开头，输入 "重定向" 模糊搜索
+  </div>
+  
+  <div class="tabs" id="tabs">
+    <span class="tab active" data-filter="all">全部</span>
+    <span class="tab" data-filter="1xx">1xx 信息</span>
+    <span class="tab" data-filter="2xx">2xx 成功</span>
+    <span class="tab" data-filter="3xx">3xx 重定向</span>
+    <span class="tab" data-filter="4xx">4xx 客户端错误</span>
+    <span class="tab" data-filter="5xx">5xx 服务端错误</span>
+  </div>
+  
+  <div class="grid" id="grid"></div>
+  
+  <div class="footer">双击 HTML 文件即可离线使用 • 涵盖 RFC 标准及常用扩展码</div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+const statusCodes = [
+  { code: 100, name: "Continue", desc: "继续，客户端应继续发送请求", scenario: "客户端发送带 Expect: 100-continue 头时，服务端返回此码表示可以继续发送正文", category: "1xx" },
+  { code: 101, name: "Switching Protocols", desc: "切换协议，服务器遵从客户端请求切换协议", scenario: "WebSocket 握手时，从 HTTP 协议升级到 WebSocket 协议", category: "1xx" },
+  { code: 102, name: "Processing", desc: "处理中，服务器已接受请求但尚未处理", scenario: "WebDAV 异步处理复杂请求，避免客户端超时", category: "1xx" },
+  { code: 103, name: "Early Hints", desc: "提前提示，允许服务器在最终响应前预发送资源链接", scenario: "服务端先返回 CSS/JS 链接让浏览器预加载，提升首屏速度", category: "1xx" },
+  
+  { code: 200, name: "OK", desc: "成功，请求已正常处理", scenario: "GET/POST 请求正常返回，这是最常见的成功状态码", category: "2xx" },
+  { code: 201, name: "Created", desc: "已创建，请求成功且资源已创建", scenario: "POST 创建用户或上传文件成功，响应头 Location 指向新资源地址", category: "2xx" },
+  { code: 202, name: "Accepted", desc: "已接受，请求已接受但未处理", scenario: "异步任务提交成功，如批量导入、视频转码，实际结果后续通过回调通知", category: "2xx" },
+  { code: 203, name: "Non-Authoritative Information", desc: "非权威信息，返回内容非原始服务器提供", scenario: "代理或缓存服务器返回修改后的响应，常见于 CDN 场景", category: "2xx" },
+  { code: 204, name: "No Content", desc: "无内容，请求成功但无返回内容", scenario: "PUT/PATCH 更新资源成功，不需要返回内容，浏览器保留原页面", category: "2xx" },
+  { code: 205, name: "Reset Content", desc: "重置内容，请求成功要求客户端重置表单", scenario: "表单提交成功后，要求浏览器清空表单以便下一次输入", category: "2xx" },
+  { code: 206, name: "Partial Content", desc: "部分内容，范围请求成功", scenario: "视频/音频断点续传，响应头 Content-Range 指明本次返回的字节范围", category: "2xx" },
+  { code: 207, name: "Multi-Status", desc: "多状态，返回多个独立操作的结果集合", scenario: "WebDAV 批量操作，部分成功部分失败，在响应体中分别说明", category: "2xx" },
+  { code: 208, name: "Already Reported", desc: "已报告，避免重复枚举相同成员", scenario: "WebDAV 绑定多个 URI 到同一资源时，只在首次出现时完整报告", category: "2xx" },
+  
+  { code: 300, name: "Multiple Choices", desc: "多种选择，请求的资源有多个位置可供选择", scenario: "资源有多种语言版本，让用户或浏览器选择合适的版本", category: "3xx" },
+  { code: 301, name: "Moved Permanently", desc: "永久重定向，资源已永久移动到新位置", scenario: "网站改版换域名，旧 URL 永久跳转到新 URL，搜索引擎会更新索引", category: "3xx" },
+  { code: 302, name: "Found", desc: "临时重定向，资源临时移动", scenario: "活动页面临时跳转，搜索爬虫不会更新索引，旧 URL 仍保留在搜索结果中", category: "3xx" },
+  { code: 303, name: "See Other", desc: "查看其他位置，使用 GET 方法获取另一个资源", scenario: "POST 提交表单后，303 跳转到结果页，防止刷新重复提交", category: "3xx" },
+  { code: 304, name: "Not Modified", desc: "未修改，资源未改变可使用缓存", scenario: "浏览器带 If-Modified-Since 请求，服务端返回 304 让浏览器使用本地缓存", category: "3xx" },
+  { code: 305, name: "Use Proxy", desc: "使用代理，资源必须通过代理访问", scenario: "某些受限资源要求通过特定代理访问，已逐渐废弃", category: "3xx" },
+  { code: 307, name: "Temporary Redirect", desc: "临时重定向，保持请求方法不变", scenario: "与 302 类似，但严格要求原请求方法（POST 还是 POST），避免方法被篡改", category: "3xx" },
+  { code: 308, name: "Permanent Redirect", desc: "永久重定向，保持请求方法不变", scenario: "与 301 类似，但严格要求原请求方法（POST 还是 POST），更安全", category: "3xx" },
+  
+  { code: 400, name: "Bad Request", desc: "请求错误，服务器无法理解请求", scenario: "参数格式错误、JSON 语法错误、缺少必填参数等通用客户端错误", category: "4xx" },
+  { code: 401, name: "Unauthorized", desc: "未授权，需要身份验证", scenario: "未登录访问需要认证的接口，响应头带 WWW-Authenticate 提示认证方式", category: "4xx", note: "注意：401 是未认证（没登录），403 是已认证但无权限" },
+  { code: 402, name: "Payment Required", desc: "需要付款，保留状态码", scenario: "最初设计用于数字支付系统，目前较少使用，部分付费 API 采用", category: "4xx" },
+  { code: 403, name: "Forbidden", desc: "禁止访问，服务器拒绝请求", scenario: "已登录但无权访问（如普通用户试访问管理员页面）、IP 被封禁", category: "4xx", note: "注意：401 是未登录，403 是登录了但没权限" },
+  { code: 404, name: "Not Found", desc: "未找到，资源不存在", scenario: "访问了不存在的 URL、资源已删除且无跳转、拼写错误", category: "4xx" },
+  { code: 405, name: "Method Not Allowed", desc: "方法不允许，请求方法不支持", scenario: "接口只接受 GET 但用了 POST 访问，响应头 Allow 列出支持的方法", category: "4xx" },
+  { code: 406, name: "Not Acceptable", desc: "不可接受，无法生成客户端可接受的内容", scenario: "Accept 头要求 application/xml，但服务端只能返回 application/json", category: "4xx" },
+  { code: 407, name: "Proxy Authentication Required", desc: "需要代理认证", scenario: "使用公司代理上网，需要先输入账号密码认证代理", category: "4xx" },
+  { code: 408, name: "Request Timeout", desc: "请求超时，服务器等待请求超时", scenario: "客户端网络太慢，请求正文发送时间过长，服务器主动断开", category: "4xx" },
+  { code: 409, name: "Conflict", desc: "冲突，请求与资源当前状态冲突", scenario: "并发编辑同一文档、用户名已存在、删除非空目录等", category: "4xx" },
+  { code: 410, name: "Gone", desc: "已永久删除，资源已不存在", scenario: "资源故意删除且不会恢复，比 404 语义更强，告知搜索引擎删除索引", category: "4xx" },
+  { code: 411, name: "Length Required", desc: "需要 Content-Length 头", scenario: "POST 请求缺少 Content-Length 头，服务器不知道正文长度", category: "4xx" },
+  { code: 412, name: "Precondition Failed", desc: "先决条件失败", scenario: "乐观锁并发控制：If-Match 不匹配，说明资源已被他人修改", category: "4xx" },
+  { code: 413, name: "Payload Too Large", desc: "请求体过大", scenario: "上传文件超过大小限制，服务端拒绝处理", category: "4xx" },
+  { code: 414, name: "URI Too Long", desc: "URI 过长", scenario: "GET 请求参数太多导致 URL 超长，超过服务器处理能力", category: "4xx" },
+  { code: 415, name: "Unsupported Media Type", desc: "不支持的媒体类型", scenario: "请求上传的文件格式不支持（如只接受 PNG 却传了 PDF）", category: "4xx" },
+  { code: 416, name: "Range Not Satisfiable", desc: "范围不满足", scenario: "视频断点续传时请求的字节范围超出文件实际大小", category: "4xx" },
+  { code: 417, name: "Expectation Failed", desc: "期望失败", scenario: "请求头 Expect 要求的条件服务器无法满足", category: "4xx" },
+  { code: 418, name: "I'm a teapot", desc: "我是一个茶壶", scenario: "1998 年愚人节玩笑 RFC 2324，社区常用作彩蛋或拒绝处理", category: "4xx", extension: true },
+  { code: 421, name: "Misdirected Request", desc: "请求定向错误", scenario: "请求发送到无法产生响应的服务器，如连接了错误的端口", category: "4xx" },
+  { code: 422, name: "Unprocessable Entity", desc: "无法处理的实体，语义错误", scenario: "请求格式正确但语义错误，如必填字段为空、邮箱格式无效", category: "4xx" },
+  { code: 423, name: "Locked", desc: "资源被锁定", scenario: "WebDAV 中文件被其他用户锁定，无法修改", category: "4xx" },
+  { code: 424, name: "Failed Dependency", desc: "依赖失败", scenario: "批量操作中，前一个请求失败导致后续请求无法完成", category: "4xx" },
+  { code: 425, name: "Too Early", desc: "太早了，可能存在重放攻击风险", scenario: "TLS 0-RTT 数据重放风险保护，服务器拒绝处理以防止重放攻击", category: "4xx" },
+  { code: 426, name: "Upgrade Required", desc: "需要升级协议", scenario: "服务器要求客户端使用 TLS 连接或升级到更高版本 HTTP", category: "4xx" },
+  { code: 428, name: "Precondition Required", desc: "需要先决条件", scenario: "防止更新丢失：要求必须带 If-Match 等条件头才能修改资源", category: "4xx" },
+  { code: 429, name: "Too Many Requests", desc: "请求过多，触发限流", scenario: "API 调用次数超限、短信验证码发送太频繁，响应头带 Retry-After", category: "4xx", extension: true },
+  { code: 431, name: "Request Header Fields Too Large", desc: "请求头字段过大", scenario: "Cookie 或自定义请求头太大，超过服务器限制", category: "4xx" },
+  { code: 451, name: "Unavailable For Legal Reasons", desc: "因法律原因不可用", scenario: "版权投诉、政府审查、地区限制等法律原因导致资源被移除", category: "4xx", extension: true },
+  
+  { code: 500, name: "Internal Server Error", desc: "服务器内部错误", scenario: "服务端代码异常、数据库连接失败、空指针等通用服务端错误", category: "5xx" },
+  { code: 501, name: "Not Implemented", desc: "未实现，服务器不支持该功能", scenario: "请求方法服务器不认识，如 WebDAV 的 SEARCH 方法在普通服务器上", category: "5xx" },
+  { code: 502, name: "Bad Gateway", desc: "网关错误，上游服务器无效响应", scenario: "Nginx 反向代理时，后端应用崩了没返回有效响应", category: "5xx" },
+  { code: 503, name: "Service Unavailable", desc: "服务不可用，服务器临时过载或维护", scenario: "流量突增服务器过载、系统正在发布更新，响应头可带 Retry-After", category: "5xx" },
+  { code: 504, name: "Gateway Timeout", desc: "网关超时，上游服务器响应超时", scenario: "Nginx 转发请求后，后端 SQL 慢查询超时没返回", category: "5xx", note: "注意：504 是网关等不到后端响应，502 是后端返回了无效响应" },
+  { code: 505, name: "HTTP Version Not Supported", desc: "HTTP 版本不支持", scenario: "服务器不支持请求使用的 HTTP 版本，如强制要求 HTTP/2", category: "5xx" },
+  { code: 506, name: "Variant Also Negotiates", desc: "内容协商配置错误", scenario: "透明内容协商配置错误，导致循环引用", category: "5xx" },
+  { code: 507, name: "Insufficient Storage", desc: "存储空间不足", scenario: "WebDAV 上传时服务器磁盘空间不足", category: "5xx" },
+  { code: 508, name: "Loop Detected", desc: "检测到循环", scenario: "WebDAV 绑定中检测到无限循环引用", category: "5xx" },
+  { code: 510, name: "Not Extended", desc: "未扩展，需要进一步扩展", scenario: "服务器要求客户端获取扩展声明后才能请求", category: "5xx" },
+  { code: 511, name: "Network Authentication Required", desc: "需要网络认证", scenario: "连接公共 WiFi 时需要在登录页认证才能上网", category: "5xx" }
+];
+
+let currentFilter = 'all';
+let highlightedCode = null;
+
+const grid = document.getElementById('grid');
+const searchInput = document.getElementById('searchInput');
+const themeBtn = document.getElementById('themeBtn');
+const copyBtn = document.getElementById('copyBtn');
+const toast = document.getElementById('toast');
+const themeIcon = document.getElementById('themeIcon');
+const tabs = document.getElementById('tabs');
+
+function renderCodes(filter = 'all', searchTerm = '') {
+  let filtered = statusCodes;
+  
+  if (filter !== 'all') {
+    filtered = filtered.filter(c => c.category === filter);
+  }
+  
+  if (searchTerm) {
+    const term = searchTerm.toLowerCase().trim();
+    
+    if (/^\d+$/.test(term)) {
+      const exactMatch = filtered.find(c => c.code.toString() === term);
+      if (exactMatch) {
+        filtered = [exactMatch];
+        highlightedCode = exactMatch.code;
+      } else {
+        filtered = filtered.filter(c => c.code.toString().startsWith(term));
+        highlightedCode = null;
+      }
+    } else if (/^\dxx$/i.test(term)) {
+      const prefix = term[0];
+      filtered = filtered.filter(c => c.code.toString().startsWith(prefix));
+      highlightedCode = null;
+    } else {
+      filtered = filtered.filter(c => 
+        c.name.toLowerCase().includes(term) ||
+        c.desc.includes(term) ||
+        c.scenario.includes(term) ||
+        (c.note && c.note.includes(term))
+      );
+      highlightedCode = null;
+    }
+  } else {
+    highlightedCode = null;
+  }
+  
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="no-result">😕 没有找到匹配的状态码</div>';
+    return;
+  }
+  
+  grid.innerHTML = filtered.map(c => {
+    const codeClass = `code-${c.category}`;
+    const highlightClass = highlightedCode === c.code ? 'highlight' : '';
+    const extensionBadge = c.extension ? '<span class="badge">扩展</span>' : '';
+    
+    return `
+      <div class="card ${highlightClass}" data-code="${c.code}">
+        <div class="card-header">
+          <span class="code ${codeClass}">${c.code}</span>
+          ${extensionBadge}
+        </div>
+        <div class="name">${c.name}</div>
+        <div class="desc">${c.desc}</div>
+        <div class="scenario">
+          ${c.scenario}
+          ${c.note ? `<br><br><strong>⚠️ ${c.note}</strong>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+  
+  if (highlightedCode) {
+    setTimeout(() => {
+      const card = document.querySelector(`.card[data-code="${highlightedCode}"]`);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 50);
+  }
+}
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function copyHighlighted() {
+  if (highlightedCode) {
+    const code = statusCodes.find(c => c.code === highlightedCode);
+    if (code) {
+      const text = `${code.code} ${code.name} - ${code.desc}`;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`已复制: ${code.code} ${code.name}`);
+      });
+      return;
+    }
+  }
+  showToast('请先搜索并高亮一个状态码');
+}
+
+function toggleTheme() {
+  document.documentElement.classList.toggle('dark');
+  const isDark = document.documentElement.classList.contains('dark');
+  themeIcon.textContent = isDark ? '☀️' : '🌙';
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (saved === 'dark' || (!saved && prefersDark)) {
+    document.documentElement.classList.add('dark');
+    themeIcon.textContent = '☀️';
+  }
+}
+
+searchInput.addEventListener('input', (e) => {
+  renderCodes(currentFilter, e.target.value);
+});
+
+tabs.addEventListener('click', (e) => {
+  if (e.target.classList.contains('tab')) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    currentFilter = e.target.dataset.filter;
+    renderCodes(currentFilter, searchInput.value);
+  }
+});
+
+grid.addEventListener('click', (e) => {
+  const card = e.target.closest('.card');
+  if (card) {
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('highlight'));
+    card.classList.add('highlight');
+    highlightedCode = parseInt(card.dataset.code);
+  }
+});
+
+copyBtn.addEventListener('click', copyHighlighted);
+themeBtn.addEventListener('click', toggleTheme);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    searchInput.value = '';
+    renderCodes(currentFilter, '');
+    searchInput.focus();
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    searchInput.focus();
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'c' && e.shiftKey) {
+    e.preventDefault();
+    copyHighlighted();
+  }
+});
+
+initTheme();
+renderCodes();
+searchInput.focus();
+</script>
+</body>
+</html>
